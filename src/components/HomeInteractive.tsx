@@ -150,42 +150,42 @@ export function HomeInteractive() {
     <div className="mx-auto w-full max-w-5xl px-5 sm:px-6">
       {/* SECTION 1: AIRY FRAMELESS 3D HERO */}
       <ParallaxLayer blurTransition speed={0.04}>
-        <section className="grid min-h-[calc(100svh-5.5rem)] grid-cols-1 content-center items-center gap-8 pt-6 pb-20 md:grid-cols-12 md:gap-4 md:pt-8 md:pb-28">
+        <section className="grid grid-cols-1 content-center items-center gap-4 pt-3 pb-14 sm:gap-6 sm:pt-5 sm:pb-20 md:min-h-[calc(100svh-5.5rem)] md:grid-cols-12 md:gap-4 md:pt-8 md:pb-24">
           <div className="md:col-span-6 animate-rise">
-            <h1 className="font-display text-[clamp(2.65rem,5.4vw,4.15rem)] font-semibold leading-[1.08] tracking-tight text-ink">
+            <h1 className="font-display text-[clamp(2.15rem,8.4vw,4.15rem)] font-semibold leading-[1.08] tracking-tight text-ink">
               Main bareng,
               <br />
               <span className="text-coral">tensi tetap santai</span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-[17px] font-normal leading-relaxed text-muted sm:text-[19px]">
+            <p className="mt-4 max-w-lg text-base font-normal leading-relaxed text-muted sm:mt-5 sm:text-[18px] lg:text-[19px]">
               Bikin room untuk 2 sampai 6 pemain tanpa daftar akun. Kocok kartu
               misi dari HP dan buka koleksi Tensi-Pedia serentak di satu meja.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-6">
+            <div className="mt-6 flex flex-wrap items-center gap-4 sm:mt-8 sm:gap-6">
               <Link
                 href="/main"
-                className="group inline-flex h-[52px] items-stretch overflow-hidden rounded-2xl text-base font-medium text-white shadow-[0_8px_22px_-12px_rgba(220,38,38,0.5)] transition-transform duration-150 active:scale-[0.98]"
+                className="group inline-flex h-[48px] sm:h-[52px] items-stretch overflow-hidden rounded-2xl text-[15px] sm:text-base font-medium text-white shadow-[0_8px_22px_-12px_rgba(220,38,38,0.5)] transition-transform duration-150 active:scale-[0.98]"
               >
-                <span className="flex items-center bg-coral px-6 transition-colors duration-150 group-hover:bg-coral-hover">
+                <span className="flex items-center bg-coral px-5 sm:px-6 transition-colors duration-150 group-hover:bg-coral-hover">
                   Masuk Mode Room
                 </span>
-                <span className="flex items-center justify-center bg-flame px-3.5 transition-colors duration-150 group-hover:bg-[#EA580C]">
+                <span className="flex items-center justify-center bg-flame px-3 sm:px-3.5 transition-colors duration-150 group-hover:bg-[#EA580C]">
                   <ChevronRight className="h-5 w-5 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={2.4} />
                 </span>
               </Link>
 
               <Link
                 href="/aturan"
-                className="inline-flex min-h-[48px] items-center text-base font-medium text-ink underline decoration-flame/60 decoration-2 underline-offset-4 transition-colors duration-150 hover:text-coral hover:decoration-coral"
+                className="inline-flex min-h-[44px] items-center text-[15px] sm:text-base font-medium text-ink underline decoration-flame/60 decoration-2 underline-offset-4 transition-colors duration-150 hover:text-coral hover:decoration-coral"
               >
                 Baca aturan main
               </Link>
             </div>
           </div>
 
-          {/* Larger Frameless Three.js 3D Dice & Pawns aligned flush right with navbar */}
+          {/* Frameless Three.js 3D Dice & Pawns — compact on mobile so it fits cleanly above the fold */}
           <div className="md:col-span-6 animate-rise-delay-1">
             <div className="flex flex-col items-center md:items-end">
               <div
@@ -199,7 +199,7 @@ export function HomeInteractive() {
                   }
                 }}
                 aria-label="Lempar dadu 3D Go!Tension"
-                className="relative h-[340px] w-full sm:h-[400px] md:h-[440px] md:translate-x-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-3xl"
+                className="relative h-[240px] w-full sm:h-[320px] md:h-[380px] lg:h-[430px] lg:translate-x-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-3xl"
               >
                 <HeroScene3D
                   rollTrigger={rollTrigger}
@@ -212,7 +212,7 @@ export function HomeInteractive() {
                   type="button"
                   onClick={handleRollDice}
                   disabled={isRolling}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl bg-sun px-5 py-2.5 text-[15px] font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-[#FDE047] active:scale-[0.97] disabled:opacity-60"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl bg-sun px-5 py-2 text-[15px] font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-[#FDE047] active:scale-[0.97] disabled:opacity-60"
                 >
                   {isRolling
                     ? "Dadu berputar..."
@@ -221,7 +221,7 @@ export function HomeInteractive() {
                     : "Coba lempar dadu 3D"}
                 </button>
 
-                <p className="mt-2.5 text-[15px] font-normal leading-relaxed text-muted">
+                <p className="mt-2 text-sm sm:text-[15px] font-normal leading-relaxed text-muted">
                   {rolledFace
                     ? DICE_OUTCOMES[rolledFace]
                     : "Geser kursor atau ketuk dadu langsung untuk melihat gerak 3D."}
@@ -251,7 +251,7 @@ export function HomeInteractive() {
               <div
                 role="tablist"
                 aria-label="Filter kategori misi"
-                className="mt-8 flex flex-wrap gap-6 border-b border-line"
+                className="mt-7 flex flex-wrap gap-4 border-b border-line sm:mt-8 sm:gap-6"
               >
                 {[
                   { id: "all" as const, label: "Semua" },
