@@ -34,6 +34,9 @@ end
 $$;
 
 -- Izinkan akses anon untuk mode room tanpa login siswa
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.rooms to anon, authenticated;
+
 alter table public.rooms enable row level security;
 
 drop policy if exists "rooms_public_read" on public.rooms;
