@@ -1,25 +1,5 @@
--- Skema database Supabase opsional sesuai Spesifikasi Sistem Companion Web Go!Tension
--- Gunakan skema ini jika ingin mengaktifkan sinkronisasi multi-server di Vercel + Supabase Realtime.
-
-create table if not exists public.tensipedia (
-  id text primary key,
-  topic text not null,
-  headline text not null,
-  fact_body text not null,
-  micro_action text not null,
-  reference text not null
-);
-
-create table if not exists public.missions (
-  id text primary key,
-  title text not null,
-  category text not null check (category in ('mandiri', 'kerjasama', 'tantangan')),
-  prompt text not null,
-  validation_note text not null,
-  reward_action text not null,
-  penalty_action text not null,
-  tensipedia_id text not null references public.tensipedia(id)
-);
+-- Skema database Supabase untuk sinkronisasi multi-room real-time Go!Tension
+-- Jalankan seluruh SQL ini satu kali di Supabase Dashboard -> SQL Editor.
 
 create table if not exists public.rooms (
   room_code text primary key,
@@ -35,4 +15,44 @@ create table if not exists public.rooms (
   updated_at timestamptz not null default now()
 );
 
-alter publication supabase_realtime add table public.rooms;
+-- Kirim payload penuh setiap kali ada perubahan baris room ke semua pemain
+alter table public.rooms replica identity full;
+
+-- Aktifkan Supabase Realtime pada tabel rooms
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'rooms'
+  ) then
+    alter publication supabase_realtime add table public.rooms;
+  end if;
+end
+$$;
+
+-- Izinkan akses anon untuk mode room tanpa login siswa
+alter table public.rooms enable row level security;
+
+drop policy if exists "rooms_public_read" on public.rooms;
+create policy "rooms_public_read"
+  on public.rooms for select
+  using (true);
+
+drop policy if exists "rooms_public_insert" on public.rooms;
+create policy "rooms_public_insert"
+  on public.rooms for insert
+  with check (true);
+
+drop policy if exists "rooms_public_update" on public.rooms;
+create policy "rooms_public_update"
+  on public.rooms for update
+  using (true)
+  with check (true);
+
+drop policy if exists "rooms_public_delete" on public.rooms;
+create policy "rooms_public_delete"
+  on public.rooms for delete
+  using (true);

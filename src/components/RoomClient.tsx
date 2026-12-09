@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { MISSIONS } from "@/data/missions";
 import { TENSIPEDIA_BY_ID, TENSIPEDIA_CARDS } from "@/data/tensipedia";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type {
   LastRewardBroadcast,
   MissionCategory,
@@ -86,12 +87,9 @@ export function RoomClient({ roomCode }: { roomCode: string }) {
     }
   }, [normalizedCode]);
 
-  // Connect to SSE stream for real-time sync
+  // Real-time sync: Supabase Realtime in production (zero Vercel SSE timeout), SSE fallback locally
   useEffect(() => {
     let closed = false;
-    const source = new EventSource(
-      `/api/rooms/${encodeURIComponent(normalizedCode)}/stream`
-    );
 
     const handleRoomUpdate = (incoming: RoomState) => {
       if (closed) return;
@@ -113,6 +111,82 @@ export function RoomClient({ roomCode }: { roomCode: string }) {
       }
       initializedRef.current = true;
     };
+
+    const supabase = getSupabaseBrowserClient();
+
+    if (supabase) {
+      const fetchCurrentRoom = async () => {
+        try {
+          const res = await fetch(
+            `/api/rooms/${encodeURIComponent(normalizedCode)}`,
+            { cache: "no-store" }
+          );
+          if (closed) return;
+          if (res.status === 404) {
+            setNotFound(true);
+            setConnected(false);
+            return;
+          }
+          if (res.ok) {
+            const data = (await res.json()) as { room?: RoomState };
+            if (data.room) handleRoomUpdate(data.room);
+          }
+        } catch {
+          if (!closed) setConnected(false);
+        }
+      };
+
+      void fetchCurrentRoom();
+
+      const channel = supabase
+        .channel(`room:${normalizedCode}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "rooms",
+            filter: `room_code=eq.${normalizedCode}`,
+          },
+          (payload) => {
+            if (closed) return;
+            if (payload.eventType === "DELETE") {
+              setNotFound(true);
+              setConnected(false);
+              return;
+            }
+            if (payload.new && typeof payload.new === "object") {
+              handleRoomUpdate(payload.new as RoomState);
+            }
+          }
+        )
+        .subscribe((status) => {
+          if (closed) return;
+          if (status === "SUBSCRIBED") {
+            setConnected(true);
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setConnected(false);
+          }
+        });
+
+      const onVisibility = () => {
+        if (document.visibilityState === "visible") {
+          void fetchCurrentRoom();
+        }
+      };
+      document.addEventListener("visibilitychange", onVisibility);
+
+      return () => {
+        closed = true;
+        document.removeEventListener("visibilitychange", onVisibility);
+        void supabase.removeChannel(channel);
+      };
+    }
+
+    // Local development fallback via SSE when Supabase env vars are not set
+    const source = new EventSource(
+      `/api/rooms/${encodeURIComponent(normalizedCode)}/stream`
+    );
 
     source.addEventListener("room", (event) => {
       try {

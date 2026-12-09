@@ -14,14 +14,20 @@ interface RouteContext {
 
 export async function GET(_request: Request, context: RouteContext) {
   const { code } = await context.params;
-  const room = getRoom(code);
-  if (!room) {
-    return NextResponse.json(
-      { error: "Room tidak ditemukan atau sudah berakhir." },
-      { status: 404 }
-    );
+  try {
+    const room = await getRoom(code);
+    if (!room) {
+      return NextResponse.json(
+        { error: "Room tidak ditemukan atau sudah berakhir." },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ room });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Gagal memuat room.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-  return NextResponse.json({ room });
 }
 
 export async function POST(request: Request, context: RouteContext) {
@@ -36,11 +42,11 @@ export async function POST(request: Request, context: RouteContext) {
 
     switch (body.action) {
       case "join": {
-        const result = joinRoom(code, body.nickname ?? "");
+        const result = await joinRoom(code, body.nickname ?? "");
         return NextResponse.json(result);
       }
       case "start": {
-        const room = startRoom(code);
+        const room = await startRoom(code);
         return NextResponse.json({ room });
       }
       case "draw": {
@@ -50,7 +56,7 @@ export async function POST(request: Request, context: RouteContext) {
             { status: 400 }
           );
         }
-        const room = drawMission(code, body.player_id);
+        const room = await drawMission(code, body.player_id);
         return NextResponse.json({ room });
       }
       case "resolve": {
@@ -60,11 +66,11 @@ export async function POST(request: Request, context: RouteContext) {
             { status: 400 }
           );
         }
-        const room = resolveMission(code, body.outcome);
+        const room = await resolveMission(code, body.outcome);
         return NextResponse.json({ room });
       }
       case "leave": {
-        const room = leaveRoom(code, body.player_id ?? "");
+        const room = await leaveRoom(code, body.player_id ?? "");
         return NextResponse.json({ room });
       }
       default:

@@ -13,7 +13,7 @@ export async function GET(request: Request, context: RouteContext) {
   let heartbeat: ReturnType<typeof setInterval> | null = null;
 
   const stream = new ReadableStream<Uint8Array>({
-    start(controller) {
+    async start(controller) {
       const sendEvent = (event: string, payload: unknown) => {
         try {
           controller.enqueue(
@@ -24,10 +24,14 @@ export async function GET(request: Request, context: RouteContext) {
         }
       };
 
-      const initial = getRoom(normalizedCode);
-      if (initial) {
-        sendEvent("room", initial);
-      } else {
+      try {
+        const initial = await getRoom(normalizedCode);
+        if (initial) {
+          sendEvent("room", initial);
+        } else {
+          sendEvent("not_found", { room_code: normalizedCode });
+        }
+      } catch {
         sendEvent("not_found", { room_code: normalizedCode });
       }
 

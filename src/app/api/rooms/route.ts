@@ -5,7 +5,7 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as { nickname?: string };
     const nickname = body.nickname ?? "";
-    const result = createRoom(nickname);
+    const result = await createRoom(nickname);
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
     const message =
